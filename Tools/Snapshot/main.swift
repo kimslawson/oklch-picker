@@ -82,6 +82,12 @@ for (appearance, suffix) in [(NSAppearance.Name.aqua, "light"), (.darkAqua, "dar
     }
     snapshot(edited, width: 225, appearance: appearance, name: "picker-undo-\(suffix)")
 
+    // Widened: room for "Fit to gamut".
+    let widened = PickerViewController()
+    _ = widened.view
+    widened.setColorFromHost(OKLCH(l: 0.62, c: 0.15, h: 260))
+    snapshot(widened, width: 320, appearance: appearance, name: "picker-wide-\(suffix)")
+
     // Chip confirmation with opacity, as after clicking at 50% Opacity.
     let translucent = PickerViewController()
     translucent.alphaProvider = { 0.5 }

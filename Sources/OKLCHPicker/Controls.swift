@@ -533,6 +533,15 @@ final class IconButton: NSButton {
 /// helper process that usually isn't the active app, and windows show no
 /// tooltips then unless told to.
 final class PickerRootView: NSView {
+    /// Called when the width changes, before the new layout.
+    var onResize: (() -> Void)?
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let changed = newSize.width != frame.width
+        super.setFrameSize(newSize)
+        if changed { onResize?() }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         window?.allowsToolTipsWhenApplicationIsInactive = true

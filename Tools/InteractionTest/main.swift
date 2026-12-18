@@ -192,6 +192,37 @@ do {
     }
 }
 
+// MARK: Layout
+
+print("Layout")
+do {
+    let picker = PickerViewController()
+    let window = host(picker, width: 225)
+    func f(_ v: NSView) -> NSRect { v.convert(v.bounds, to: picker.view) }
+    let fitLabel = picker.view.all(NSTextField.self).first { $0.stringValue == "Fit to gamut" }!
+    let fit = picker.view.all(NSSegmentedControl.self).first { $0.label(forSegment: 0) == "As is" }!
+    let swatchRow = picker.view.all(GamutChip.self)[1], hex = picker.view.all(ValueField.self)[0]
+    let chipGap = f(hex).minX - f(swatchRow).maxX
+    for (i, s) in picker.view.all(TrackSlider.self).enumerated() {
+        let label = s.superview!.subviews[0] as! NSTextField, field = picker.view.all(ValueField.self)[i + 1]
+        // What you see: from the end of the letter (drawn 2pt into its frame) to the track.
+        let letterEnd = f(label).minX + 2 + (label.stringValue as NSString).size(withAttributes: [.font: label.font!]).width
+        let gap = f(s).minX - letterEnd
+        check(gap >= chipGap - 0.5 && gap <= chipGap + (label.stringValue == "L" ? 3 : 1) && abs((f(field).minX - f(s).maxX) - chipGap) < 0.5,
+              "\(label.stringValue) row gaps match the P3–hex gap (\(chipGap)): \(gap), \(f(field).minX - f(s).maxX)")
+    }
+    check(picker.neededWidth <= 225, "still fits 225pt: \(picker.neededWidth)")
+    check(fitLabel.isHidden, "no “Fit to gamut” at 225pt")
+    for width: CGFloat in [260, 300, 240, 225, 320] {
+        window.setContentSize(NSSize(width: width, height: window.contentView!.frame.height))
+        // One layout pass only: the label must be right on the first one.
+        picker.view.layoutSubtreeIfNeeded()
+        let shown = !fitLabel.isHidden
+        let whole = shown ? fitLabel.frame.width >= ceil(fitLabel.intrinsicContentSize.width) && f(fitLabel).maxX <= f(fit).minX : true
+        check(whole, "at \(Int(width))pt: “Fit to gamut” \(shown ? "shown in full" : "hidden")")
+    }
+}
+
 // MARK: Undo / redo
 
 print("Undo / redo")

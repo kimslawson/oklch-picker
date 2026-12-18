@@ -90,6 +90,10 @@ final class PickerViewController: NSViewController, NSTextFieldDelegate, NSPopov
     private lazy var fitControl = smallSegmented(["As is", "sRGB", "P3"], target: self, action: #selector(fitChanged))
     private lazy var stepControl = smallSegmented(["10%", "1%"], target: self, action: #selector(stepSizeChanged))
     private let ramp = RampView()
+    /// "Fit to gamut", shown only when the picker is wide enough for it.
+    private let fitLabel = smallLabel("Fit to gamut", size: 11)
+    private let shadesGap = flexibleSpace()
+    private let shadesTitle = smallLabel("Shades", size: 11)
     private lazy var scrollLeft = IconButton(symbol: "chevron.left", size: 10, weight: .bold, label: "One shade darker", target: self, action: #selector(scrollShades(_:)))
     private lazy var scrollRight = IconButton(symbol: "chevron.right", size: 10, weight: .bold, label: "One shade lighter", target: self, action: #selector(scrollShades(_:)))
     private let summary = smallLabel("", size: 10, color: .tertiaryLabelColor)
@@ -202,20 +206,29 @@ final class PickerViewController: NSViewController, NSTextFieldDelegate, NSPopov
         var rows: [NSView] = [header]
         for (i, name) in ["L", "C", "H"].enumerated() {
             let label = smallLabel(name, size: 11, weight: .semibold)
-            label.widthAnchor.constraint(equalToConstant: 12).isActive = true
+            // As narrow as the widest letter, so the gap to the track
+            // matches the one between the P3 pill and the hex field.
+            label.widthAnchor.constraint(equalToConstant: letterColumnWidth).isActive = true
             sliders[i].onChange = { [weak self] v in
                 self?.typingField = nil
                 self?.setChannel(i, v, source: "slider \(i)")
             }
             fields[i].delegate = self
             fields[i].toolTip = ["Lightness (%)", "Chroma", "Hue (°)"][i]
-            let row = hRow([label, sliders[i], fields[i]])
+            // Same gaps as between the P3 pill and the hex field.
+            let row = hRow([label, sliders[i], fields[i]], spacing: 4)
             stack.addArrangedSubview(row)
             stack.setCustomSpacing(6, after: row)
             rows.append(row)
         }
 
-        let shadesRow = hRow([smallLabel("Shades", size: 11), stepControl, flexibleSpace(), fitControl], spacing: 4)
+        let shadesRow = hRow([shadesTitle, stepControl, shadesGap, fitLabel, fitControl], spacing: 4)
+        // Never squeezed or truncated, and never widens the picker: it's
+        // shown or hidden before each layout (see updateFitLabel).
+        fitLabel.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        fitLabel.setContentHuggingPriority(.required, for: .horizontal)
+        fitLabel.isHidden = true
+        root.onResize = { [weak self] in self?.updateFitLabel() }
         // Tight enough that this row doesn't widen the picker.
         shadesRow.setCustomSpacing(0, after: stepControl)
         stepControl.setWidth(28, forSegment: 0)
@@ -456,6 +469,26 @@ final class PickerViewController: NSViewController, NSTextFieldDelegate, NSPopov
     override func viewDidLayout() {
         super.viewDidLayout()
         fitCSSFont()  // the field's width is only known after layout
+    }
+
+    override func viewWillLayout() {
+        super.viewWillLayout()
+        updateFitLabel()
+    }
+
+    /// Shows "Fit to gamut" when the Shades row has room for all of it.
+    /// Worked out from the picker's width before layout, so the label is
+    /// never drawn squeezed for a moment while the window shrinks.
+    private func updateFitLabel() {
+        guard isViewLoaded else { return }
+        let row = view.bounds.width - 20
+        let others = [shadesTitle, stepControl, fitControl].reduce(0) { $0 + $1.intrinsicContentSize.width } + 4 + 0 + 4
+        let fits = row - others >= ceil(fitLabel.intrinsicContentSize.width) + 4
+        if fitLabel.isHidden == fits { fitLabel.isHidden = !fits }
+    }
+
+    private var letterColumnWidth: CGFloat {
+        ceil(["L", "C", "H"].map { smallLabel($0, size: 11, weight: .semibold).intrinsicContentSize.width }.max() ?? 12)
     }
 
     /// Refit whenever the field itself changes width. Inside the Colors
