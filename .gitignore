@@ -1,0 +1,7 @@
+.DS_Store
+/build/
+/.build/
+/.swiftpm/
+*.xcodeproj/xcuserdata/
+# Scratch test scripts from scripts/build-affinity.sh --test
+/affinity/dist/test-*
