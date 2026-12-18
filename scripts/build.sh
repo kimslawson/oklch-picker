@@ -9,7 +9,7 @@ BUILD="$ROOT/build"
 BUNDLE="$BUILD/OKLCHPicker.colorPicker"
 SOURCES=("$ROOT"/Sources/OKLCHCore/*.swift "$ROOT"/Sources/OKLCHPicker/*.swift)
 
-rm -rf "$BUNDLE" "$BUILD"/obj/OKLCHPicker-*
+rm -rf "$BUNDLE" "$BUILD"/obj/OKLCHPicker-*(N)  # (N): fine if there are none yet
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUILD/obj"
 
 for ARCH in arm64 x86_64; do
