@@ -1,0 +1,5 @@
+* text=auto
+*.png binary
+*.icns binary
+# Built by scripts/build-affinity.sh
+affinity/dist/** linguist-generated=true

@@ -1,22 +1,49 @@
 # OKLCH Picker
 
+[![CI](https://github.com/kimslawson/oklch-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/kimslawson/oklch-picker/actions/workflows/ci.yml)
+
 A compact OKLCH color picker for the standard macOS Colors window, based on
 [Oklchroma](https://slawson.org/oklchroma/). Once installed, it appears as an
-extra page (a hue ring with a checkmark) in the Colors window of any app that uses it:
-TextEdit, Pages, Keynote, Pixelmator Pro, and many others.
+extra page (a hue ring with a checkmark) in the Colors window of any app that
+uses it: TextEdit, Pages, Keynote, Pixelmator Pro, and many others.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/colors-window-dark.png">
+  <img src="docs/images/colors-window-light.png" width="320" alt="The macOS Colors window showing the OKLCH picker: swatch, oklch() and hex values, sRGB and P3 pills, L, C and H sliders with out-of-gamut areas marked, and a ramp of ten shades">
+</picture>
+
+There's also a [script and a floating panel for Affinity](#affinity), which
+handles colors from the Colors window inaccurately.
+
+**Contents:** [Install](#build-and-install) · [What's in it](#whats-in-it) ·
+[Development](#development) · [Affinity](#affinity)
+
+## Quick start
+
+With macOS 14 or later and Xcode (or its command-line tools) installed:
+
+```bash
+git clone https://github.com/kimslawson/oklch-picker.git
+cd oklch-picker
+scripts/build.sh --install
+```
+
+Then reopen an app, show its Colors window (in TextEdit: Format → Font → Show
+Colors, or ⇧⌘C) and click the hue ring with the checkmark.
 
 ## What's in it
 
 - **Swatch, `oklch()` value and hex.** Click the swatch to copy the
   `oklch()` value, or double-click it to copy the hex value. Below 100%
   Opacity, the copy includes it: `oklch(62.0% 0.150 260 / 50%)` or
-  `#4d84df80`. Click the `oklch()` line to type or paste a color (`oklch(62% 0.15 260)`, `0.62 0.15 260`, or `#4d84df`); a pasted opacity
+  `#4d84df80`. Click the `oklch()` line to type or paste a color
+  (`oklch(62% 0.15 260)`, `0.62 0.15 260`, or `#4d84df`); a pasted opacity
   (`/ 50%` or `#rrggbbaa`, also in the hex field) sets the Opacity slider. The
   hex value is gamut-mapped to sRGB.
-- **Undo / redo**: the tiny arrows above the swatch's corners step back and
+- **Undo / redo.** The tiny arrows above the swatch's corners step back and
   forward through your color changes (a drag or a typed value is one step).
   Changing the color after going back drops the steps ahead, as usual.
-- **Eyedropper**, beside the pills: picks a color from anywhere on the screen
+- **Eyedropper.** Beside the pills; picks a color from anywhere on the screen
   with the system loupe (Esc cancels). The Opacity stays as it is.
 - **sRGB / P3 pills.** Outlined green when the color fits that gamut, filled
   orange/red when it doesn't.
@@ -35,15 +62,34 @@ TextEdit, Pages, Keynote, Pixelmator Pro, and many others.
   **10% / 1%** switches between the ten main shades and steps of 1%: the ten
   swatches then center on the selected shade, and the ‹ › arrows in the
   margins move them along by 1% (hold to keep going, 1–100) without changing
-  the color.
-  Going back to 10% picks the closest 10% shade. *As is / sRGB / P3*
-  applies Oklchroma's non-destructive gamut fit to the shades.
+  the color. Going back to 10% picks the closest 10% shade. *As is / sRGB /
+  P3* (labeled "Fit to gamut" when the window is wide enough) applies
+  Oklchroma's non-destructive gamut fit to the shades.
 - **Advanced…** opens a popover with the ramp settings: hue shift, chroma
   floor, and the chroma curve (Linear, Ease out, or Custom: click to add a
   point, drag to move, double-click to remove). Below those, **Pattern
   opacity** (10–80%, default 35%) sets how strongly the out-of-gamut stripes
   and cross-hatching show on the sliders. The line next to the button
   summarizes the settings and turns blue when they differ from the defaults.
+
+<table>
+<tr><th>1% shades</th><th>Advanced…</th></tr>
+<tr valign="top"><td>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/shades-1-percent-dark.png">
+  <img src="docs/images/shades-1-percent-light.png" width="225" alt="The picker with 1% shades: ten close shades centered on the selected one, with arrows in the margins on both sides">
+</picture>
+
+</td><td>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/advanced-dark.png">
+  <img src="docs/images/advanced-light.png" width="264" alt="The Advanced popover: hue shift, chroma floor, a custom chroma curve with draggable points, and pattern opacity">
+</picture>
+
+</td></tr>
+</table>
 
 ### What the picker hands to the app
 
@@ -80,6 +126,7 @@ other people needs a Developer ID signature and notarization.
 | `swift test` | Unit tests for the color math (`Sources/OKLCHCore`). |
 | `scripts/build.sh [--install]` | Builds the picker bundle into `build/` (and installs it). |
 | `scripts/snapshot.sh` | Renders the picker and Advanced views to PNGs in `build/snapshots/`, light and dark, without installing. |
+| `scripts/readme-images.sh` | Regenerates the pictures in this README (`docs/images`). The Colors window ones need Screen Recording permission for the terminal. |
 | `scripts/interaction-test.sh` | Drives the real controls offscreen: checks that every slider and its field follow each other, and the 10% / 1% shades. |
 | `scripts/test-host.sh` | Opens "OKLCH Test Host", a scratch app with a text view and the Colors window, for trying the installed picker. |
 | `scripts/panel-test.sh [dir] [--min] [--noalpha]` | Opens the Colors window and confirms the picker loads (check logs below). `--min` shrinks it to its minimum and prints the height the picker gets. |
@@ -124,6 +171,9 @@ Resources/Info.plist   bundle info (principal class OKLCHColorPicker)
 Tests/                 unit tests (swift test)
 Tools/                 snapshot renderer, interaction test and test host apps
 scripts/               build, install, and test scripts
+affinity/              Affinity script: src/ is the source, dist/ is what Affinity runs
+docs/                  README images, and draft bug reports for Apple
+.github/workflows/     CI: builds everything and runs the tests on each push
 ```
 
 ## Affinity

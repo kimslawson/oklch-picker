@@ -2,6 +2,11 @@
 // the installed OKLCH picker, and saves a PNG of the panel. It doesn't
 // contain any picker code itself, so it exercises the real bundle loading.
 //   scripts/panel-test.sh [output-dir]
+//
+// --capture FILE saves a picture of the whole window, picker included, with
+// macOS's own screencapture (the PNG this tool renders itself leaves the
+// picker blank, since it's drawn by another process). It needs Screen
+// Recording permission for the terminal. Used by scripts/readme-images.sh.
 import AppKit
 
 let outDir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? ".")
@@ -24,7 +29,8 @@ final class Delegate: NSObject, NSApplicationDelegate {
             : CommandLine.arguments.contains("--long") ? NSColor(srgbRed: 0x4d / 255.0, green: 0x84 / 255.0, blue: 0xdf / 255.0, alpha: 1)
             : NSColor(srgbRed: 0.85, green: 0.2, blue: 0.45, alpha: 1)
         let startWidth = CommandLine.arguments.firstIndex(of: "--width").flatMap { Double(CommandLine.arguments[$0 + 1]) } ?? 280
-        panel.setContentSize(NSSize(width: startWidth, height: 420))
+        let startHeight = CommandLine.arguments.firstIndex(of: "--height").flatMap { Double(CommandLine.arguments[$0 + 1]) } ?? 420
+        panel.setContentSize(NSSize(width: startWidth, height: startHeight))
         panel.orderFront(nil)
         print("panel mode after switching: \(panel.mode.rawValue) (4248 = OKLCH)")
 
@@ -51,6 +57,14 @@ final class Delegate: NSObject, NSApplicationDelegate {
                     v.subviews.forEach { dump($0, depth + 1) }
                 }
                 dump(root, 0)
+            }
+            if let i = CommandLine.arguments.firstIndex(of: "--capture") {
+                let shot = Process()
+                shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                shot.arguments = ["-x", "-o", "-l\(panel.windowNumber)", CommandLine.arguments[i + 1]]
+                try? shot.run()
+                shot.waitUntilExit()
+                print(shot.terminationStatus == 0 ? "captured \(CommandLine.arguments[i + 1])" : "screencapture failed (Screen Recording permission?)")
             }
             self.save(panel, "panel")
             // Give the picker's helper process time to lay out at the new size.

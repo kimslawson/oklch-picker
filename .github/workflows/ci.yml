@@ -1,0 +1,30 @@
+# Builds the picker and runs every test that doesn't need an installed picker
+# or a running Affinity.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Color math (Swift)
+        run: swift test
+      - name: Color math (Affinity script)
+        run: node --test affinity/test/core.test.mjs
+      - name: Build the picker
+        run: scripts/build.sh
+      - name: Build OKLCH Panel and the Affinity scripts
+        run: scripts/build-panel.sh
+      - name: Generated Affinity scripts are up to date
+        run: git diff --exit-code affinity/dist
+      - name: Controls (sliders, fields, shades, undo)
+        run: scripts/interaction-test.sh
