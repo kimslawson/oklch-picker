@@ -121,12 +121,12 @@ other people needs a Developer ID signature and notarization.
 
 ## Test app
 
-<img src="Resources/Icons/OKLCHSwatch.iconset/icon_128x128@2x.png" width="96" align="left" alt="OKLCH Test Host's icon: a color swatch card labeled OKLCH">
+<img src="Resources/Icons/OKLCHSwatch.iconset/icon_128x128@2x.png" width="128" align="left" alt="OKLCH Test Host's icon: a color swatch card labeled OKLCH">
 
-**OKLCH Test Host** is a small scratch app: some text to color, with the
-Colors window already open on the picker. Use it to try the installed picker
-without disturbing your other apps. `scripts/test-host.sh` builds and opens
-it, replacing a copy that's already running.
+**OKLCH Test Host** is a small single-window scratch app with some text to color, 
+serving as a testbed for the color picker, with the Colors window already open. 
+Use it to try the installed picker without disturbing your other apps. 
+`scripts/test-host.sh` builds and opens it, replacing a copy that's already running.
 
 <br clear="left">
 
