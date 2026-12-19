@@ -9,7 +9,7 @@ uses it: TextEdit, Pages, Keynote, Pixelmator Pro, and many others.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/colors-window-dark.png">
-  <img src="docs/images/colors-window-light.png" width="320" alt="The macOS Colors window showing the OKLCH picker: swatch, oklch() and hex values, sRGB and P3 pills, L, C and H sliders with out-of-gamut areas marked, and a ramp of ten shades">
+  <img src="docs/images/colors-window-light.png" width="225" alt="The macOS Colors window showing the OKLCH picker: swatch, oklch() and hex values, sRGB and P3 pills, L, C and H sliders with out-of-gamut areas marked, and a ramp of ten shades">
 </picture>
 
 There's also a [script and a floating panel for Affinity](#affinity), which
@@ -118,6 +118,17 @@ To uninstall, delete `~/Library/ColorPickers/OKLCHPicker.colorPicker`.
 
 The build is ad-hoc signed, which is enough on your own Mac. Giving it to
 other people needs a Developer ID signature and notarization.
+
+## Test app
+
+<img src="Resources/Icons/OKLCHSwatch.iconset/icon_128x128@2x.png" width="96" align="left" alt="OKLCH Test Host's icon: a color swatch card labeled OKLCH">
+
+**OKLCH Test Host** is a small scratch app: some text to color, with the
+Colors window already open on the picker. Use it to try the installed picker
+without disturbing your other apps. `scripts/test-host.sh` builds and opens
+it, replacing a copy that's already running.
+
+<br clear="left">
 
 ## Development
 
